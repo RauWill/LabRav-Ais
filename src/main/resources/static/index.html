@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Orderly — Управление заказами
+  </title>
+  <link href="/style.css" rel="stylesheet"/>
+  <script defer="" src="/app.js">
+  </script>
+ </head>
+ <body>
+  <section class="auth" id="auth">
+   <div class="intro">
+    <div class="brand">
+     ◈ Orderly
+    </div>
+    <div>
+     <span class="eyebrow">
+      ORDER MANAGEMENT SYSTEM
+     </span>
+     <h1>
+      Все заказы.
+      <br/>
+      В одном месте.
+     </h1>
+     <p>
+      Создавайте заказы, управляйте статусами и отслеживайте результаты в едином пространстве.
+     </p>
+    </div>
+    <small>
+     Orderly / Workspace
+    </small>
+   </div>
+   <div class="auth-right">
+    <form class="auth-form" id="authForm">
+     <span class="eyebrow">
+      ВАШЕ РАБОЧЕЕ ПРОСТРАНСТВО
+     </span>
+     <h2 id="authTitle">
+      Вход в аккаунт
+     </h2>
+     <p id="authSubtitle">
+      Введите данные для доступа к заказам.
+     </p>
+     <label>
+      Имя пользователя
+      <input autocomplete="username" id="username" maxlength="50" placeholder="Ваш логин" required=""/>
+     </label>
+     <label>
+      Пароль
+      <input autocomplete="current-password" id="password" placeholder="Ваш пароль" required="" type="password"/>
+     </label>
+     <button class="primary" id="authSubmit">
+      Войти
+     </button>
+     <p class="error" id="authError" role="alert">
+     </p>
+     <button class="link" id="toggleAuth" type="button">
+      Нет аккаунта? Зарегистрироваться
+     </button>
+    </form>
+   </div>
+  </section>
+  <div hidden="" id="workspace">
+   <aside>
+    <div class="brand">
+     ◈ Orderly
+    </div>
+    <div class="side-label">
+     РАБОЧЕЕ ПРОСТРАНСТВО
+    </div>
+    <button class="nav active" id="navOrders">
+     ▤   Все заказы
+    </button>
+    <button class="nav" id="navCreate">
+     ＋   Создать заказ
+    </button>
+    <div class="side-bottom">
+     <a href="/swagger-ui.html" rel="noopener" target="_blank">
+      API документация ↗
+     </a>
+     <button class="nav" id="logout">
+      ↪   Выйти
+     </button>
+    </div>
+   </aside>
+   <main>
+    <header>
+     <div>
+      <div class="eyebrow">
+       WORKSPACE / ЗАКАЗЫ
+      </div>
+      <h1 id="pageTitle">
+       Заказы
+      </h1>
+      <p id="pageSubtitle">
+      </p>
+     </div>
+     <div class="profile">
+      <span class="avatar" id="avatar">
+       U
+      </span>
+      <span id="profileName">
+      </span>
+      <span class="pill" id="profileRole">
+      </span>
+     </div>
+    </header>
+    <div class="stats" id="adminStats">
+     <article>
+      <small>
+       Всего заказов
+      </small>
+      <strong id="count">
+       0
+      </strong>
+     </article>
+     <article>
+      <small>
+       Активные заказы
+      </small>
+      <strong id="activeCount">
+       0
+      </strong>
+     </article>
+     <article>
+      <small>
+       Доставленные
+      </small>
+      <strong id="deliveredCount">
+       0
+      </strong>
+     </article>
+     <article>
+      <small>
+       Сумма без отменённых
+      </small>
+      <strong id="amount">
+       0
+      </strong>
+     </article>
+    </div>
+    <section class="panel" id="adminPanel">
+     <div class="panel-head">
+      <div>
+       <h2>
+        История заказов
+       </h2>
+       <p id="resultCount">
+        Ваши заказы
+       </p>
+      </div>
+      <button class="primary" id="create">
+       ＋ Новый заказ
+      </button>
+     </div>
+     <div class="filters">
+      <input aria-label="Поиск" id="search" placeholder="Поиск по ID или товару…"/>
+      <select aria-label="Фильтр по статусу" id="filter">
+       <option value="">
+        Все статусы
+       </option>
+      </select>
+      <button class="secondary" id="refresh">
+       ↻ Обновить
+      </button>
+     </div>
+     <div id="notice" role="status">
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          Заказ
+         </th>
+         <th>
+          Пользователь
+         </th>
+         <th>
+          Дата создания
+         </th>
+         <th>
+          Статус
+         </th>
+         <th>
+          Сумма
+         </th>
+         <th>
+         </th>
+        </tr>
+       </thead>
+       <tbody id="orders">
+       </tbody>
+      </table>
+     </div>
+     <div class="empty" hidden="" id="empty">
+      Заказы не найдены.
+     </div>
+    </section>
+    <section class="panel" hidden="" id="userPanel">
+     <h2>
+      Создание заказа
+     </h2>
+     <p>
+      Добавьте товары и отправьте заказ.
+     </p>
+     <button class="primary" id="userCreate">
+      ＋ Новый заказ
+     </button>
+     <p id="userNotice" role="status">
+     </p>
+    </section>
+   </main>
+  </div>
+  <dialog id="createDialog">
+   <form id="orderForm">
+    <div class="dialog-head">
+     <div>
+      <h2 id="createTitle">
+       Новый заказ
+      </h2>
+      <p>
+       Добавьте товары и их количество.
+      </p>
+     </div>
+     <button aria-label="Закрыть" class="close" data-close="createDialog" type="button">
+      ×
+     </button>
+    </div>
+    <div id="items">
+    </div>
+    <button class="secondary" id="addItem" type="button">
+     ＋ Добавить товар
+    </button>
+    <div class="total">
+     Итого
+     <strong id="orderTotal">
+      0
+     </strong>
+    </div>
+    <p class="error" id="createError" role="alert">
+    </p>
+    <button class="primary wide" id="orderSubmit">
+     Создать заказ
+    </button>
+   </form>
+  </dialog>
+  <dialog id="detailDialog">
+   <div class="dialog-head">
+    <div>
+     <h2 id="detailTitle">
+     </h2>
+     <p id="detailDate">
+     </p>
+    </div>
+    <button aria-label="Закрыть" class="close" data-close="detailDialog">
+     ×
+    </button>
+   </div>
+   <div id="detailItems">
+   </div>
+   <div class="total">
+    Итого
+    <strong id="detailTotal">
+    </strong>
+   </div>
+   <label>
+    Статус заказа
+    <select id="detailStatus">
+    </select>
+   </label>
+   <p class="error" id="detailError" role="alert">
+   </p>
+   <div class="actions">
+    <button class="secondary" id="editOrder">
+     Изменить товары
+    </button>
+    <button class="danger" id="deleteOrder">
+     Удалить
+    </button>
+    <button class="primary" id="saveStatus">
+     Сохранить статус
+    </button>
+   </div>
+  </dialog>
+ </body>
+</html>
